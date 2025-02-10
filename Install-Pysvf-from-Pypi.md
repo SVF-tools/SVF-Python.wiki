@@ -1,13 +1,12 @@
 
-# Pysvf: Python Bindings for [[SVF](https://github.com/SVF-tools/SVF)](https://github.com/SVF-tools/SVF)
+# Pysvf: Python Bindings for [SVF](https://github.com/SVF-tools/SVF)
 
 ## 1. Introduction
 
-**pysvf** is a Python wrapper around the [[SVF](https://github.com/SVF-tools/SVF)](https://github.com/SVF-tools/SVF) static analysis framework, allowing you to analyze LLVM bitcode within Python scripts. This guide explains how to install **pysvf** using `pip`, and how to run a quick test to ensure everything is working correctly.
+**pysvf** is a Python wrapper around the [SVF](https://github.com/SVF-tools/SVF) static analysis framework, allowing you to analyze LLVM bitcode within Python scripts. This guide explains how to install **pysvf** using `pip`, and how to run a quick test to ensure everything is working correctly.
 
-1. If you just want to install **pysvf** and use it, follow the steps in [[Install SVF-Python](https://chatgpt.com/c/67a96218-6494-8013-b87e-98be8e43e7f2#2-install-svf-python)](#2-install-svf-python).
-2. If you need to compile from source (e.g., for macOS or other environments without pre-built wheels), see [[Build From Scratch](https://chatgpt.com/c/Build_From_Scratch.md)](./Build_From_Scratch.md).
-3. If you are publishing a new release (SVF maintainers only), see [[Build Release Whl](https://chatgpt.com/c/Build_Release_Whl.md)](./Build_Release_Whl.md).
+- If you need to compile from source (e.g., for macOS or other environments without pre-built wheels), see [Build From Scratch](./Install-Pysvf-from-Scratch-(MacOS)).
+
 
 ---
 
