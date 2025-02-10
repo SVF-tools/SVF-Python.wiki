@@ -18,6 +18,8 @@ This document describes how to build **SVF-Python** from scratch on a Mac. If yo
      ```bash
      brew install python
      ```
+   - Alternatively, you can install multiple Python version via [`pyenv`](https://github.com/pyenv/pyenv) and setup your virtual env.
+
 3. **Pip / Wheel / Setuptools**  
    - It’s often helpful to have the latest versions:
      ```bash
