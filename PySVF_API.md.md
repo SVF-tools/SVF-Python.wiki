@@ -1,4 +1,4 @@
-<html><head></head><body><p>Below is an <strong>English</strong> API reference for <code inline="">pysvf</code>, written in <strong>Markdown</strong> and <strong>table-based</strong> to illustrate class hierarchies. The documentation focuses on how classes relate to each other (one base class and its subclasses in a single table). You may expand or modify the content as needed.</p>
+<html><head></head><body>
 <hr>
 <h1><code inline="">pysvf</code> Python API Reference</h1>
 <p>The <code inline="">pysvf</code> module provides Python bindings for the <a href="https://github.com/SVF-tools/SVF">SVF</a> static analysis framework, enabling interprocedural analysis of LLVM bitcode in Python. It exposes:</p>
