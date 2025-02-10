@@ -98,6 +98,20 @@ If installation completes without errors, you should have `pysvf` available in y
    ```
 3. If everything is set up correctly, you’ll see output related to ICFG (e.g., `CallICFGNode`, `RetICFGNode`, etc.) from the example bitcode.
 
+Unlike the `pip install` pre-built wheels from Pypi, it has no dependency installation process. You should see a bunch of output from ICFGNode from the bitcodes.
+```angular2html
+.... [Other output
+CallICFGNode45 {fun: main{ "ln": 21, "cl": 5, "fl": "src/ae_assert_tests/BASIC_array_2d_0-0.c" }}
+   call void @svf_assert(i1 noundef zeroext %cmp), !dbg !47 CallICFGNode: { "ln": 21, "cl": 5, "fl": "src/ae_assert_tests/BASIC_array_2d_0-0.c" }
+
+RetICFGNode46 {fun: main{ "ln": 21, "cl": 5, "fl": "src/ae_assert_tests/BASIC_array_2d_0-0.c" }}
+   call void @svf_assert(i1 noundef zeroext %cmp), !dbg !47 RetICFGNode: { "ln": 21, "cl": 5, "fl": "src/ae_assert_tests/BASIC_array_2d_0-0.c" }
+
+IntraICFGNode47 {fun: main{ "ln": 22, "cl": 5, "fl": "src/ae_assert_tests/BASIC_array_2d_0-0.c" }}
+   ret i32 0, !dbg !48 { "ln": 22, "cl": 5, "fl": "src/ae_assert_tests/BASIC_array_2d_0-0.c" }
+
+```
+
 ## 8. Troubleshooting
 
 - **Missing or Incompatible CMake**  
