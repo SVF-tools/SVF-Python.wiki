@@ -25,7 +25,7 @@ Install **pysvf** via pip (replace `test.pypi.org` with the official PyPI index 
 python3 -m pip install -i https://test.pypi.org/simple/ pysvf
 ```
 
-This fetches a pre-built wheel if available for your platform or triggers an automated setup process (see [[first-time usage output](https://chatgpt.com/c/67a96218-6494-8013-b87e-98be8e43e7f2#3-demo)](#3-demo) below).
+This fetches a pre-built wheel from pypi if available for your platform.
 
 ---
 
