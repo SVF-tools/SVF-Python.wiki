@@ -126,6 +126,6 @@ IntraICFGNode47 {fun: main{ "ln": 22, "cl": 5, "fl": "src/ae_assert_tests/BASIC_
 With the above steps, you can build and install SVF-Python on macOS. Once installed, you can import `pysvf` in your scripts and start using SVF’s static analysis capabilities.
 
 For more in-depth usage, refer to:
-- [[Official SVF Documentation](https://github.com/SVF-tools/SVF)](https://github.com/SVF-tools/SVF)
+- [Official SVF Documentation](https://github.com/SVF-tools/SVF)
 - The `pysvf` API reference in the repository
 
