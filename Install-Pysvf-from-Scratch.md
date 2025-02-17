@@ -1,8 +1,8 @@
-# Building SVF-Python from Scratch on macOS
+# Building SVF-Python from Scratch on macOS/Linux
 
 ## 1. Introduction
 
-This document describes how to build **SVF-Python** from scratch on a Mac. If you can’t use a pre-built wheel due to environment, network, or other constraints, follow these steps to compile and install the package locally.
+This document describes how to build **SVF-Python** from scratch on a Mac/Linux. If you can’t use a pre-built wheel due to environment, network, or other constraints, follow these steps to compile and install the package locally.
 
 > **Note**: These instructions assume macOS with the standard Apple Clang toolchain. Some details may vary based on your Xcode or Command Line Tools setup.
 
@@ -23,56 +23,78 @@ This document describes how to build **SVF-Python** from scratch on a Mac. If yo
 3. **Pip / Wheel / Setuptools**  
    - It’s often helpful to have the latest versions:
      ```bash
-     python3 -m pip install --upgrade pip setuptools wheel
+     python3 -m pip install --upgrade pybind11 pip setuptools wheel
      ```
 4. **Git**  
    - Ensure you have Git installed (macOS usually has it by default).
 
 ## 3. Download the Source
 
+Clone the SVF Python repository:
+```bash
+git clone https://github.com/SVF-tools/SVF
+cd SVF
+```
+
+then build the SVF library:
+Release build
+```bash
+bash build.sh shared
+```
+Or Debug build
+```bash
+bash bash build.sh shared debug
+```
+
+Then we can see the `libSvfCore.a` and `libSvfCore.so` under `Release-build/lib`(or `Debug-build/lib`).
+
+And we can see these environment variables:
+```bash
+SVF_DIR=/path/to/SVF
+LLVM_DIR=/path/to/SVF/llvm-16.0.0.obj
+Z3_DIR=/path/to/SVF/z3.obj
+```
+
+Then clone the SVF-Python repository:
+
 ```bash
 git clone https://github.com/SVF-tools/SVF-Python.git
 cd SVF-Python
 ```
 
-The repository includes a script named `build_from_scratch.sh` that automates the compilation steps.
 
 ## 4. Prepare for the Build
+
+We should make sure these variables.
+
+- `SVF_DIR` points to the SVF directory, which should be given by the previous step.
+- `LLVM_DIR` points to the LLVM directory, which should be given by the previous step.
+- `Z3_DIR` points to the Z3 directory, which should be given by the previous step.
+- `PYBIND11_DIR` points to the pybind11 directory, which is `python3 -m pybind11 --cmakedir`.
+- `CMAKE_BUILD_TYPE` is the build type, which can be `Release` or `Debug`, default is `Release`. It should be the same as the build type of SVF.
 
 Inside the `SVF-Python` directory:
 
 1. **Clean Up (If Rebuilding)**  
    If you’ve attempted a previous build, remove cached directories:
    ```bash
-   rm -rf build dist pysvf.egg-info pysvf/SVF
+   rm -rf build dist pysvf.egg-info 
    ```
 
-2. **Adjust `build_from_scratch.sh`**  
+2. **Adjust `setup.py`**  
    - Open the script in a text editor.
    - Update the Python binary path and version, if needed:
      ```bash
-     VERSION="0.1.3.dev7"
-     PYTHON_BIN="python3"
+     version="0.1.5.dev3"
      ```
+     you can set your version number.
    - Confirm it points to the correct `python3` interpreter on your system.
 
-## 5. Building SVF-Python
+3. **Run the Build Script**
 
-1. **Clone SVF (Optional Depth)**  
-   The script expects an `SVF` directory. You can pull it in with minimal history:
-   ```bash
-   git clone https://github.com/SVF-tools/SVF.git SVF --depth 1
-   ```
-2. **Run the Build Script**  
-   ```bash
-   bash build_from_scratch.sh
-   ```
-   This script should:
-   - Compile SVF using CMake.
-   - Build the Python extension.
-   - Produce a `.whl` file in the `dist/` folder if all goes well.
-
-> **Note**: The build process may take some time, especially the first time you compile SVF.
+```bash
+SVF_DIR=${SVF_DIR} LLVM_DIR=${LLVM_DIR} Z3_DIR=${Z3_DIR} PYBIND11_DIR=${PYBIND11_DIR} ${PYTHON_EXEC} setup.py bdist_wheel 
+```
 
 ## 6. Installing the Wheel
 
