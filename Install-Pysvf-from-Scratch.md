@@ -46,7 +46,7 @@ Or Debug build
 bash bash build.sh shared debug
 ```
 
-Then we can see the `libSvfCore.a` and `libSvfCore.so` under `Release-build/lib`(or `Debug-build/lib`).
+Then we can see the `libSvfLLVM.so` and `libSvfCore.so` under `Release-build/lib`(or `Debug-build/lib`).
 
 And we can see these environment variables:
 ```bash
@@ -85,7 +85,7 @@ Inside the `SVF-Python` directory:
    - Open the script in a text editor.
    - Update the Python binary path and version, if needed:
      ```bash
-     version="0.1.5.dev3"
+     version="0.0.0"
      ```
      you can set your version number.
    - Confirm it points to the correct `python3` interpreter on your system.
@@ -93,7 +93,7 @@ Inside the `SVF-Python` directory:
 3. **Run the Build Script**
 
 ```bash
-SVF_DIR=${SVF_DIR} LLVM_DIR=${LLVM_DIR} Z3_DIR=${Z3_DIR} PYBIND11_DIR=${PYBIND11_DIR} ${PYTHON_EXEC} setup.py bdist_wheel 
+SVF_DIR=${SVF_DIR} LLVM_DIR=${LLVM_DIR} Z3_DIR=${Z3_DIR} bash build.sh
 ```
 
 ## 6. Installing the Wheel

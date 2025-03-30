@@ -1,206 +1,1147 @@
+# PySVF API Documentation
+
+## Overview
+
+This document provides an overview of the PySVF API, including classes, methods, and their intended usage.
+
+## Classes and Methods
 
 
-# `pysvf` Python API Reference
+### functions in `pysvf`
+- `get_pag(bitcodePath: str, buildSVFG: bool = False) -> SVFIR`  
+  Analyze LLVM bitcode and return SVFIR. If buildSVFG is True, also builds sparse value flow graph.
 
-The `pysvf` module provides Python bindings for the [[SVF](https://github.com/SVF-tools/SVF)](https://github.com/SVF-tools/SVF) static analysis framework, enabling interprocedural analysis of LLVM bitcode in Python. It exposes:
+- `get_icfg() -> ICFG`  
+  Get the current interprocedural control flow graph
 
-1. A function, `analyze(...)`, for reading LLVM bitcode and creating an `SVFIR` object.
-2. Classes representing the interprocedural control-flow graph (ICFG), statements, variables, types, and values from SVF.
+- `get_callgraph() -> CallGraph`  
+  Get the current call graph
 
----
+- `get_svfg() -> "SVFG"`  
+  Get the current sparse value flow graph if it was built
 
-## Global Function
+- `get_module_name() -> str`  
+  Get the name of the last analyzed module
 
-### `analyze(bitcodePath: str) -> SVFIR`
-Analyzes the specified LLVM bitcode and constructs an `SVFIR` (Program Assignment Graph / IR) object.
+- `release_pag(pag: SVFIR) -> None`  
+  Release the SVFIR, if not, you cannot load another module
 
-- **Parameters**  
-  - `bitcodePath` (*str*): Path to the LLVM bitcode file.
 
-- **Returns**  
-  - `SVFIR`: The main SVF intermediate-representation object.
+### `ICFGNode`
 
-**Usage Example**:
-```python
-import pysvf
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `to_string(self) -> str`  
+  Get the string representation of the ICFG node
+- `get_id(self) -> int`  
+  Get the id of the ICFG node
+- `get_fun(self) -> SVFFunction`  
+  Get the function that the ICFG node belongs to
+- `get_bb(self) -> "SVFBasicBlock"`  
+  Get the basic block that the ICFG node belongs to
+- `get_svf_stmts(self) -> List["SVFStmt"]`  
+  Get the SVF statements associated with the ICFG node
+- `as_fun_entry(self) -> "FunEntryICFGNode"`  
+  Downcast to FunEntryICFGNode
+- `as_fun_exit(self) -> "FunExitICFGNode"`  
+  Downcast to FunExitICFGNode
+- `as_call(self) -> "CallICFGNode"`  
+  Downcast to CallICFGNode
+- `as_ret(self) -> "RetICFGNode"`  
+  Downcast to RetICFGNode
+- `is_fun_entry(self) -> bool`  
+  Check if the ICFG node is a function entry node
+- `is_fun_exit(self) -> bool`  
+  Check if the ICFG node is a function exit node
+- `is_call(self) -> bool`  
+  Check if the ICFG node is a function call node
+- `is_ret(self) -> bool`  
+  Check if the ICFG node is a function return node
+- `get_out_edges(self) -> List["ICFGEdge"]`  
+  Get the out edges of the ICFG node
+- `get_in_edges(self) -> List["ICFGEdge"]`  
+  Get the in edges of the ICFG node
 
-pag = pysvf.analyze("example.bc")
-icfg = pag.get_icfg()
-print(icfg.get_nodes())
-```
+### `IntraICFGNode`
 
----
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `is_ret_inst(self) -> bool`  
+  Check if this is a return instruction
 
-## Class Overview
+### `InterICFGNode`
 
-After you call `analyze(...)`, you get an `SVFIR` object. From there, you can inspect:
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
-1. **ICFG (nodes and edges)**  
-2. **Statements (`SVFStmt`)**  
-3. **Variables (`SVFVar`)**  
-4. **Types (`SVFType`)**  
-5. **Values (`SVFValue`)**  
+### `GlobalICFGNode`
 
-Below are tables grouping each base class together with its subclasses.
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
----
+### `CallGraphNode`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_function(self) -> SVFFunction`  
+  Get the function of the call graph node
+- `get_id(self) -> int`  
+  Get the ID of the call graph node
+- `get_name(self) -> str`  
+  Get the name of the function
+- `get_in_edges(self) -> List[CallGraphEdge]`  
+  Get incoming edges of this node
+- `get_out_edges(self) -> List[CallGraphEdge]`  
+  Get outgoing edges of this node
+- `is_reachable_from_prog_entry(self) -> bool`  
+  Check if this function is reachable from program entry
+- `to_string(self) -> str`  
+  Get string representation of this node
+
+### `CallGraphEdge`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_src(self) -> CallGraphNode`  
+  Get the source node of the call graph edge
+- `get_dst(self) -> CallGraphNode`  
+  Get the destination node of the call graph edge
+- `get_call_site(self) -> CallICFGNode`  
+  Get the call site of the call graph edge
+- `get_call_site_id(self) -> int`  
+  Get the call site ID
+- `get_src_id(self) -> int`  
+  Get source node ID
+- `get_dst_id(self) -> int`  
+  Get destination node ID
+- `get_direct_calls(self) -> List[CallICFGNode]`  
+  Get direct call ICFG nodes
+- `get_indirect_calls(self) -> List[CallICFGNode]`  
+  Get indirect call ICFG nodes
+- `is_direct_call_edge(self) -> bool`  
+  Check if this is a direct call edge
+- `is_indirect_call_edge(self) -> bool`  
+  Check if this is an indirect call edge
+- `to_string(self) -> str`  
+  Get string representation
+
+### `CallGraph`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_gnode(self, id: int) -> CallGraphNode`  
+  Get the call graph node by ID
+- `dump(self) -> None`  
+  Dump the call graph to console
+- `view(self) -> None`  
+  View the call graph (opens visualization)
+- `get_call_graph_node(self, fun: "SVFFunction") -> CallGraphNode`  
+  Get the call graph node for the given function
+- `get_call_graph_node_by_id(self, id: int) -> CallGraphNode`  
+  Get the call graph node by ID
+- `get_call_graph_node_by_name(self, name: str) -> CallGraphNode`  
+  Get the call graph node by function name
+- `get_nodes(self) -> List[CallGraphNode]`  
+  Get all nodes in this call graph
+- `is_reachable_between_functions(self, src: "SVFFunction", dst: "SVFFunction") -> bool`  
+  Check if there's a path between two functions
+
+### `FunEntryICFGNode`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_formal_parms(self) -> List["SVFVar"]`  
+  Get the formal parameters of the function
+- `add_formal_parm(self, parm: "SVFVar") -> None`  
+  Add a formal parameter to the function
+
+### `FunExitICFGNode`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_formal_ret(self) -> "SVFVar"`  
+  Get the formal return value of the function
+- `add_formal_ret(self, ret: "SVFVar") -> None`  
+  Add a formal return value to the function
+
+### `CallICFGNode`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_caller(self) -> "FunEntryICFGNode"`  
+  Get the caller function
+- `get_called_function(self) -> SVFFunction`  
+  Get the called function
+- `get_actual_parms(self) -> List["SVFVar"]`  
+  Get the actual parameters of the call
+- `add_actual_parm(self, parm: "SVFVar") -> None`  
+  Add an actual parameter to the call
+- `is_vararg(self) -> bool`  
+  Check if the call is a vararg call
+- `is_virtual_call(self) -> bool`  
+  Check if the call is a virtual call
+
+### `RetICFGNode`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_actual_ret(self) -> "SVFVar"`  
+  Get the actual return value
+- `add_actual_ret(self, ret: "SVFVar") -> None`  
+  Add an actual return value
+- `get_call_node(self) -> "CallICFGNode"`  
+  Get the call node
+
+### `ICFGEdge`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `to_string(self) -> str`  
+  Get the string representation of the ICFG edge
+- `is_cfg_edge(self) -> bool`  
+  Check if the edge is a CFG edge
+- `is_call_cfg_edge(self) -> bool`  
+  Check if the edge is a call CFG edge
+- `is_ret_cfg_edge(self) -> bool`  
+  Check if the edge is a return CFG edge
+- `is_intra_cfg_edge(self) -> bool`  
+  Check if the edge is an intra CFG edge
+- `get_src(self) -> ICFGNode`  
+  Get the source node of the edge
+- `get_dst(self) -> ICFGNode`  
+  Get the destination node of the edge
+- `as_intra_cfg_edge(self) -> "IntraCFGEdge"`  
+  Downcast to IntraCFGEdge
+- `as_call_cfg_edge(self) -> "CallCFGEdge"`  
+  Downcast to CallCFGEdge
+- `as_ret_cfg_edge(self) -> "RetCFGEdge"`  
+  Downcast to RetCFGEdge
+
+### `IntraCFGEdge`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_condition(self) -> "SVFStmt"`  
+  Get the condition of the edge
+- `get_successor_cond_value(self) -> SVFValue`  
+  Get the successor condition value
+
+### `CallCFGEdge`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_call_site(self) -> "CallICFGNode"`  
+  Get the call site
+- `get_call_pes(self) -> List["CallPE"]`  
+  Get the call PEs
+
+### `RetCFGEdge`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_call_site(self) -> "CallICFGNode"`  
+  Get the call site
+- `get_ret_pe(self) -> "RetPE"`  
+  Get the return PE
+
+### `SVFStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `to_string(self) -> str`  
+  Get the string representation of the SVF statement
+- `get_edge_id(self) -> int`  
+  Get the ID of the SVF statement
+- `get_icfg_node(self) -> ICFGNode`  
+  Get the ICFG node that the SVF statement belongs to
+- `get_value(self) -> SVFValue`  
+  Get the value of the SVF statement
+- `get_bb(self) -> "SVFBasicBlock"`  
+  Get the basic block that the SVF statement belongs to
+- `is_addr_stmt(self) -> bool`  
+  Check if the SVF statement is an address statement
+- `is_copy_stmt(self) -> bool`  
+  Check if the SVF statement is a copy statement
+- `is_store_stmt(self) -> bool`  
+  Check if the SVF statement is a store statement
+- `is_load_stmt(self) -> bool`  
+  Check if the SVF statement is a load statement
+- `is_call_pe(self) -> bool`  
+  Check if the SVF statement is a call PE
+- `is_ret_pe(self) -> bool`  
+  Check if the SVF statement is a return PE
+- `is_gep_stmt(self) -> bool`  
+  Check if the SVF statement is a GEP statement
+- `is_phi_stmt(self) -> bool`  
+  Check if the SVF statement is a phi statement
+- `is_select_stmt(self) -> bool`  
+  Check if the SVF statement is a select statement
+- `is_cmp_stmt(self) -> bool`  
+  Check if the SVF statement is a compare statement
+- `is_binary_op_stmt(self) -> bool`  
+  Check if the SVF statement is a binary operation statement
+- `is_unary_op_stmt(self) -> bool`  
+  Check if the SVF statement is a unary operation statement
+- `is_branch_stmt(self) -> bool`  
+  Check if the SVF statement is a branch statement
+- `as_addr_stmt(self) -> "AddrStmt"`  
+  Downcast the SVF statement to an address statement
+- `as_copy_stmt(self) -> "CopyStmt"`  
+  Downcast the SVF statement to a copy statement
+- `as_store_stmt(self) -> "StoreStmt"`  
+  Downcast the SVF statement to a store statement
+- `as_load_stmt(self) -> "LoadStmt"`  
+  Downcast the SVF statement to a load statement
+- `as_call_pe(self) -> "CallPE"`  
+  Downcast the SVF statement to a call PE
+- `as_ret_pe(self) -> "RetPE"`  
+  Downcast the SVF statement to a return PE
+- `as_gep_stmt(self) -> "GepStmt":
+        """Downcast the SVF statement to a GEP statement"""
+
+    def as_phi_stmt(self) -> "PhiStmt"`  
+  Downcast the SVF statement to a phi statement
+- `as_select_stmt(self) -> "SelectStmt"`  
+  Downcast the SVF statement to a select statement
+- `as_cmp_stmt(self) -> "CmpStmt"`  
+  Downcast the SVF statement to a compare statement
+- `as_binary_op_stmt(self) -> "BinaryOPStmt"`  
+  Downcast the SVF statement to a binary operation statement
+- `as_unary_op_stmt(self) -> "UnaryOPStmt"`  
+  Downcast the SVF statement to a unary operation statement
+- `as_branch_stmt(self) -> "BranchStmt"`  
+  Downcast the SVF statement to a branch statement
+
+### `AddrStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_lhs_var(self) -> "SVFVar"`  
+  Get the LHS variable of the address statement
+- `get_lhs_id(self) -> int`  
+  Get the ID of the LHS variable of the address statement
+- `get_rhs_var(self) -> "SVFVar"`  
+  Get the RHS variable of the address statement
+- `get_rhs_id(self) -> int`  
+  Get the ID of the RHS variable of the address statement
+- `get_arr_size(self) -> SVFValue`  
+  Get the array size of the address statement
+
+### `CopyStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_lhs_var(self) -> "SVFVar"`  
+  Get the LHS variable of the copy statement
+- `get_lhs_id(self) -> int`  
+  Get the ID of the LHS variable of the copy statement
+- `get_rhs_var(self) -> "SVFVar"`  
+  Get the RHS variable of the copy statement
+- `get_rhs_id(self) -> int`  
+  Get the ID of the RHS variable of the copy statement
+
+### `StoreStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_lhs_var(self) -> "SVFVar"`  
+  Get the LHS variable of the store statement
+- `get_lhs_id(self) -> int`  
+  Get the ID of the LHS variable of the store statement
+- `get_rhs_var(self) -> "SVFVar"`  
+  Get the RHS variable of the store statement
+- `get_rhs_id(self) -> int`  
+  Get the ID of the RHS variable of the store statement
+
+### `LoadStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_lhs_var(self) -> "SVFVar"`  
+  Get the LHS variable of the load statement
+- `get_lhs_id(self) -> int`  
+  Get the ID of the LHS variable of the load statement
+- `get_rhs_var(self) -> "SVFVar"`  
+  Get the RHS variable of the load statement
+- `get_rhs_id(self) -> int`  
+  Get the ID of the RHS variable of the load statement
+
+### `CallPE`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_callsite(self) -> "CallICFGNode"`  
+  Get the call site
+- `get_lhs_var(self) -> "SVFVar"`  
+  Get the LHS variable of the call PE
+- `get_lhs_id(self) -> int`  
+  Get the ID of the LHS variable of the call PE
+- `get_rhs_var(self) -> "SVFVar"`  
+  Get the RHS variable of the call PE
+- `get_rhs_id(self) -> int`  
+  Get the ID of the RHS variable of the call PE
+- `get_fun_entry_icfg_node(self) -> "FunEntryICFGNode"`  
+  Get the function entry ICFG node
+
+### `RetPE`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_callsite(self) -> "CallICFGNode"`  
+  Get the call site
+- `get_lhs_var(self) -> "SVFVar"`  
+  Get the LHS variable of the return PE
+- `get_lhs_id(self) -> int`  
+  Get the ID of the LHS variable of the return PE
+- `get_rhs_var(self) -> "SVFVar"`  
+  Get the RHS variable of the return PE
+- `get_rhs_id(self) -> int`  
+  Get the ID of the RHS variable of the return PE
+- `get_fun_exit_icfg_node(self) -> "FunExitICFGNode"`  
+  Get the function exit ICFG node
+
+### `GepStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_lhs_var(self) -> "SVFVar"`  
+  Get the LHS variable of the GEP statement
+- `get_lhs_id(self) -> int`  
+  Get the ID of the LHS variable of the GEP statement
+- `get_rhs_var(self) -> "SVFVar"`  
+  Get the RHS variable of the GEP statement
+- `get_rhs_id(self) -> int`  
+  Get the ID of the RHS variable of the GEP statement
+- `is_constant_offset(self) -> bool`  
+  Check if the GEP statement has a constant offset
+- `get_constant_offset(self) -> int`  
+  Get the constant offset
+- `get_constant_byte_offset(self) -> int`  
+  Get the constant byte offset
+- `get_constant_struct_fld_idx(self) -> int`  
+  Get the constant struct field index
+- `get_offset_var_and_gep_type_pair_vec(self) -> List["OffsetVarAndGepTypePair"]`  
+  Get the offset variable and GEP type pair vector
+- `get_src_pointee_type(self) -> "SVFType"`  
+  (No documentation)
+
+### `PhiStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_res_var(self) -> "SVFVar"`  
+  Get the result variable
+- `get_res_id(self) -> int`  
+  Get the ID of the result variable
+- `get_op_var(self, idx: int) -> "SVFVar"`  
+  Get the operand variable
+- `get_op_icfg_node(self, idx: int) -> ICFGNode`  
+  (No documentation)
+- `get_op_var_num(self) -> int`  
+  (No documentation)
+
+### `CmpStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_predicate(self) -> int`  
+  Get the predicate
+- `get_res(self) -> "SVFVar"`  
+  Get the result variable
+- `get_res_id(self) -> int`  
+  Get the ID of the result variable
+- `get_op_var(self, ID: int) -> "SVFVar"`  
+  Get the operand variable
+- `get_op_var_num(self) -> int`  
+  Get the number of operands of the compare statement
+
+### `BinaryOPStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_op(self) -> int`  
+  Get the opcode
+- `get_res(self) -> "SVFVar"`  
+  Get the result variable
+- `get_res_id(self) -> int`  
+  Get the ID of the result variable
+- `get_op_var(self, ID: int) -> "SVFVar"`  
+  Get the operand variable
+
+### `UnaryOPStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_op(self) -> int`  
+  Get the opcode
+- `get_res(self) -> "SVFVar"`  
+  Get the result variable
+- `get_res_id(self) -> int`  
+  Get the ID of the result variable
+- `get_op_var(self) -> "SVFVar"`  
+  Get the operand variable
+
+### `BranchStmt`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_successors(self) -> List[ICFGNode]`  
+  Get the successors of the branch statement
+- `get_num_successors(self) -> int`  
+  Get the number of successors
+- `is_conditional(self) -> bool`  
+  Check if the branch statement is conditional
+- `is_unconditional(self) -> bool`  
+  Check if the branch statement is unconditional
+- `get_condition(self) -> "SVFVar"`  
+  Get the condition variable
+- `get_branch_inst(self) -> "BranchInst"`  
+  Get the branch instruction
+
+### `ICFG`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_nodes(self) -> List[ICFGNode]`  
+  Get the nodes of the ICFG
+- `get_gnode(self, id: int) -> ICFGNode`  
+  Get the ICFG node with the given ID
+- `get_global_icfg_node(self) -> ICFGNode`  
+  Get the global ICFG node
+- `dump(self, file: str) -> None`  
+  Dump the ICFG to a file
+
+### `SVFVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_name(self) -> str`  
+  Get the name of the SVF variable
+- `get_id(self) -> int`  
+  Get the ID of the SVF variable
+- `is_pointer(self) -> bool`  
+  Check if the SVF variable is a pointer
+- `is_const_data_or_agg_data_but_not_null_ptr(self) -> bool`  
+  Check if the SVF variable is const data or agg data but not a null pointer
+- `is_isolated_node(self) -> bool`  
+  Check if the SVF variable is an isolated node
+- `get_value_name(self) -> str`  
+  Get the value name of the SVF variable
+- `get_function(self) -> SVFFunction`  
+  Get the function that the SVF variable belongs to
+- `ptr_in_uncalled_function(self) -> bool`  
+  Check if the pointer is in an uncalled function
+- `is_const_data_or_agg_data(self) -> bool`  
+  Check if the SVF variable is const data or agg data
+- `to_string(self) -> str`  
+  Get the string representation of the SVF variable
+- `is_val_var(self) -> bool`  
+  Check if the SVF variable is a ValVar
+- `is_obj_var(self) -> bool`  
+  Check if the SVF variable is an ObjVar
+- `is_gep_val_var(self) -> bool`  
+  Check if the SVF variable is a GepValVar
+- `is_gep_obj_var(self) -> bool`  
+  Check if the SVF variable is a GepObjVar
+- `is_fun_obj_var(self) -> bool`  
+  Check if the SVF variable is a FunObjVar
+- `is_fun_val_var(self) -> bool`  
+  Check if the SVF variable is a FunValVar
+- `is_arg_val_var(self) -> bool`  
+  Check if the SVF variable is an ArgValVar
+- `is_ret_val_var(self) -> bool`  
+  Check if the SVF variable is a RetValPN
+- `is_dummy_val_var(self) -> bool`  
+  Check if the SVF variable is a DummyValVar
+- `is_dummy_obj_var(self) -> bool`  
+  Check if the SVF variable is a DummyObjVar
+- `as_val_var(self) -> ValVar`  
+  Downcast the SVF variable to a ValVar
+- `as_obj_var(self) -> ObjVar`  
+  Downcast the SVF variable to an ObjVar
+- `as_gep_val_var(self) -> GepValVar`  
+  Downcast the SVF variable to a GepValVar
+- `as_gep_obj_var(self) -> GepObjVar`  
+  Downcast the SVF variable to a GepObjVar
+- `as_fun_obj_var(self) -> FunObjVar`  
+  Downcast the SVF variable to a FunObjVar
+- `as_fun_val_var(self) -> FunValVar`  
+  Downcast the SVF variable to a FunValVar
+- `as_arg_val_var(self) -> ArgValVar`  
+  Downcast the SVF variable to an ArgValVar
+- `as_ret_val_var(self) -> RetValPN`  
+  Downcast the SVF variable to a RetValPN
+- `as_dummy_val_var(self) -> DummyValVar`  
+  Downcast the SVF variable to a DummyValVar
+- `as_dummy_obj_var(self) -> DummyObjVar`  
+  Downcast the SVF variable to a DummyObjVar
+
+### `ValVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_icfg_node(self) -> ICFGNode`  
+  Get the ICFG node that the SVF variable belongs to
+- `get_value_name(self) -> str`  
+  Get the value name of the SVF variable
+- `get_function(self) -> SVFFunction`  
+  Get the function that the SVF variable belongs to
+- `to_string(self) -> str`  
+  Get the string representation of the SVF variable
+- `is_fun_val_var(self) -> bool`  
+  Check if the SVF variable is a FunValVar
+- `as_fun_val_var(self) -> FunValVar`  
+  Downcast the SVF variable to a FunValVar
+- `is_arg_val_var(self) -> bool`  
+  Check if the SVF variable is an ArgValVar
+- `as_arg_val_var(self) -> ArgValVar`  
+  Downcast the SVF variable to an ArgValVar
+- `is_global_val_var(self) -> bool`  
+  Check if the SVF variable is a GlobalValVar
+- `as_global_val_var(self) -> GlobalValVar`  
+  Downcast the SVF variable to a GlobalValVar
+- `is_const_agg_val_var(self) -> bool`  
+  Check if the SVF variable is a ConstAggValVar
+- `as_const_agg_val_var(self) -> ConstAggValVar`  
+  Downcast the SVF variable to a ConstAggValVar
+- `is_const_data_val_var(self) -> bool`  
+  Check if the SVF variable is a ConstDataValVar
+- `as_const_data_val_var(self) -> ConstDataValVar`  
+  Downcast the SVF variable to a ConstDataValVar
+- `is_const_fp_val_var(self) -> bool`  
+  Check if the SVF variable is a ConstFPValVar
+- `as_const_fp_val_var(self) -> ConstFPValVar`  
+  Downcast the SVF variable to a ConstFPValVar
+- `is_const_int_val_var(self) -> bool`  
+  Check if the SVF variable is a ConstIntValVar
+- `as_const_int_val_var(self) -> ConstIntValVar`  
+  Downcast the SVF variable to a ConstIntValVar
+- `is_const_null_ptr_val_var(self) -> bool`  
+  Check if the SVF variable is a ConstNullPtrValVar
+- `as_const_null_ptr_val_var(self) -> ConstNullPtrValVar`  
+  Downcast the SVF variable to a ConstNullPtrValVar
+- `is_black_hole_val_var(self) -> bool`  
+  Check if the SVF variable is a BlackHoleValVar
+- `as_black_hole_val_var(self) -> BlackHoleValVar`  
+  Downcast the SVF variable to a BlackHoleValVar
+- `is_gep_val_var(self) -> bool`  
+  Check if the SVF variable is a GepValVar
+- `as_gep_val_var(self) -> GepValVar`  
+  Downcast the SVF variable to a GepValVar
+- `is_ret_val_pn(self) -> bool`  
+  Check if the SVF variable is a RetValPN
+- `as_ret_val_pn(self) -> RetValPN`  
+  Downcast the SVF variable to a RetValPN
+- `is_var_arg_val_pn(self) -> bool`  
+  Check if the SVF variable is a VarArgValPN
+- `as_var_arg_val_pn(self) -> VarArgValPN`  
+  Downcast the SVF variable to a VarArgValPN
+- `is_dummy_val_var(self) -> bool`  
+  Check if the SVF variable is a DummyValVar
+- `as_dummy_val_var(self) -> DummyValVar`  
+  Downcast the SVF variable to a DummyValVar
+
+### `ObjVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_value_name(self) -> str`  
+  Get the value name of the SVF variable
+- `to_string(self) -> str`  
+  Get the string representation of the SVF variable
+- `is_obj_var(node: SVFVar) -> bool`  
+  Check if the SVF variable is an ObjVar
+- `as_obj_var(node: SVFVar) -> ObjVar`  
+  Downcast the SVF variable to an ObjVar
+- `is_base_obj_var(node: ObjVar) -> bool`  
+  Check if the SVF variable is a BaseObjVar
+- `as_base_obj_var(node: ObjVar) -> BaseObjVar`  
+  Downcast the SVF variable to a BaseObjVar
+- `is_const_agg_obj_var(self) -> bool`  
+  Check if this is a constant aggregate object variable
+- `is_const_data_obj_var(self) -> bool`  
+  Check if this is a constant data object variable
+- `is_const_fp_obj_var(self) -> bool`  
+  Check if this is a constant floating point object variable
+- `is_const_int_obj_var(self) -> bool`  
+  Check if this is a constant integer object variable
+- `is_const_null_ptr_obj_var(self) -> bool`  
+  Check if this is a constant null pointer object variable
+- `is_global_obj_var(self) -> bool`  
+  Check if this is a global object variable
+- `is_heap_obj_var(self) -> bool`  
+  Check if this is a heap object variable
+- `is_stack_obj_var(self) -> bool`  
+  Check if this is a stack object variable
+- `as_const_agg_obj_var(self) -> "ConstAggObjVar"`  
+  Cast to ConstAggObjVar if possible
+- `as_const_data_obj_var(self) -> "ConstDataObjVar"`  
+  Cast to ConstDataObjVar if possible
+- `as_const_fp_obj_var(self) -> "ConstFPObjVar"`  
+  Cast to ConstFPObjVar if possible
+- `as_const_int_obj_var(self) -> "ConstIntObjVar"`  
+  Cast to ConstIntObjVar if possible
+- `as_const_null_ptr_obj_var(self) -> "ConstNullPtrObjVar"`  
+  Cast to ConstNullPtrObjVar if possible
+- `as_global_obj_var(self) -> "GlobalObjVar"`  
+  Cast to GlobalObjVar if possible
+- `as_heap_obj_var(self) -> "HeapObjVar"`  
+  Cast to HeapObjVar if possible
+- `as_stack_obj_var(self) -> "StackObjVar"`  
+  Cast to StackObjVar if possible
+
+### `ArgValVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_function(self) -> SVFFunction`  
+  Get the function that the SVF variable belongs to
+- `get_parent(self) -> "SVFVar"`  
+  Get the parent of the SVF variable
+- `get_arg_no(self) -> int`  
+  Get the argument number
+- `is_pointer(self) -> bool`  
+  Check if the SVF variable is a pointer
+- `to_string(self) -> str`  
+  Get the string representation of the SVF variable
+- `is_arg_of_uncalled_function(self) -> bool`  
+  Check if this is an argument of an uncalled function
+
+### `GepValVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_constant_field_idx(self) -> int`  
+  Get the constant field index
+- `get_base_node(self) -> "SVFVar"`  
+  Get the base node
+- `get_value_name(self) -> str`  
+  Get the value name of the SVF variable
+- `is_pointer(self) -> bool`  
+  Check if the SVF variable is a pointer
+- `get_type(self) -> SVFType`  
+  Get the type of the SVF variable
+- `get_function(self) -> SVFFunction`  
+  Get the function that the SVF variable belongs to
+- `to_string(self) -> str`  
+  Get the string representation of the SVF variable
+
+### `BaseObjVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_type(self) -> SVFType`  
+  Get the type of the SVF variable
+- `get_byte_size_of_obj(self) -> int`  
+  Get the byte size of the object
+- `is_fun_obj_var(self) -> bool`  
+  Check if the SVF variable is a FunObjVar
+- `as_fun_obj_var(self) -> FunObjVar`  
+  Downcast the SVF variable to a FunObjVar
+- `is_global_obj_var(self) -> bool`  
+  Check if the SVF variable is a GlobalObjVar
+- `as_global_obj_var(self) -> GlobalObjVar`  
+  Downcast the SVF variable to a GlobalObjVar
+- `is_heap_obj_var(self) -> bool`  
+  Check if the SVF variable is a HeapObjVar
+- `as_heap_obj_var(self) -> HeapObjVar`  
+  Downcast the SVF variable to a HeapObjVar
+- `is_stack_obj_var(self) -> bool`  
+  Check if the SVF variable is a StackObjVar
+- `as_stack_obj_var(self) -> StackObjVar`  
+  Downcast the SVF variable to a StackObjVar
+- `is_const_agg_obj_var(self) -> bool`  
+  Check if the SVF variable is a ConstAggObjVar
+- `as_const_agg_obj_var(self) -> ConstAggObjVar`  
+  Downcast the SVF variable to a ConstAggObjVar
+- `is_const_data_obj_var(self) -> bool`  
+  Check if the SVF variable is a ConstDataObjVar
+- `as_const_data_obj_var(self) -> ConstDataObjVar`  
+  Downcast the SVF variable to a ConstDataObjVar
+- `is_dummy_obj_var(self) -> bool`  
+  Check if the SVF variable is a DummyObjVar
+- `as_dummy_obj_var(self) -> DummyObjVar`  
+  Downcast the SVF variable to a DummyObjVar
+- `get_base_mem_obj(self) -> "MemObj"`  
+  Get the base memory object
+- `get_icfg_node(self) -> ICFGNode`  
+  Get the ICFG node associated with this object variable
+- `get_max_field_offset_limit(self) -> int`  
+  Get the maximum field offset limit
+- `get_num_of_elements(self) -> int`  
+  Get the number of elements
+- `set_num_of_elements(self, num: int) -> None`  
+  Set the number of elements
+- `is_array(self) -> bool`  
+  Check if this is an array
+- `is_black_hole_obj(self) -> bool`  
+  Check if this is a black hole object
+- `is_const_data_or_const_global(self) -> bool`  
+  Check if this is constant data or constant global
+- `is_constant_array(self) -> bool`  
+  Check if this is a constant array
+- `is_constant_byte_size(self) -> bool`  
+  Check if this has constant byte size
+- `is_constant_struct(self) -> bool`  
+  Check if this is a constant struct
+- `is_field_insensitive(self) -> bool`  
+  Check if this is field insensitive
+- `is_function(self) -> bool`  
+  Check if this is a function
+- `is_global_obj(self) -> bool`  
+  Check if this is a global object
+- `is_heap(self) -> bool`  
+  Check if this is on the heap
+- `is_stack(self) -> bool`  
+  Check if this is on the stack
+- `is_static_obj(self) -> bool`  
+  Check if this is a static object
+- `is_struct(self) -> bool`  
+  Check if this is a struct
+- `is_var_array(self) -> bool`  
+  Check if this is a variable array
+- `is_var_struct(self) -> bool`  
+  Check if this is a variable struct
+- `set_field_insensitive(self) -> None`  
+  Set as field insensitive
+- `set_field_sensitive(self) -> None`  
+  Set as field sensitive
+
+### `GepObjVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_constant_field_idx(self) -> int`  
+  Get the constant field index
+- `get_base_node(self) -> "SVFVar"`  
+  Get the base node
+- `get_type(self) -> SVFType`  
+  Get the type of the SVF variable
+- `get_value_name(self) -> str`  
+  Get the value name of the SVF variable
+- `is_pointer(self) -> bool`  
+  Check if the SVF variable is a pointer
+- `to_string(self) -> str`  
+  Get the string representation of the SVF variable
+
+### `FunObjVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `is_declaration(self) -> bool`  
+  Check if the function is a declaration
+- `is_intrinsic(self) -> bool`  
+  Check if the function is an intrinsic
+- `has_address_taken(self) -> bool`  
+  Check if the function has its address taken
+- `is_vararg(self) -> bool`  
+  Check if the function is vararg
+- `is_uncalled_function(self) -> bool`  
+  Check if the function is an uncalled function
+- `has_return(self) -> bool`  
+  Check if the function has a return
+- `get_function_type(self) -> SVFType`  
+  Get the function type
+- `get_return_type(self) -> SVFType`  
+  Get the return type
+- `to_string(self) -> str`  
+  Get the string representation of the SVF variable
+- `dominates(self, bbKey: SVFBasicBlock, bbValue: SVFBasicBlock) -> bool`  
+  Check if one basic block dominates another
+- `post_dominates(self, bbKey: SVFBasicBlock, bbValue: SVFBasicBlock) -> bool`  
+  Check if one basic block post-dominates another
+
+### `FunValVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_function(self) -> SVFFunction`  
+  Get the function that the SVF variable belongs to
+- `is_pointer(self) -> bool`  
+  Check if the SVF variable is a pointer
+- `to_string(self) -> str`  
+  Get the string representation of the SVF variable
+
+### `ConstDataValVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+
+### `ConstFPValVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_fp_value(self) -> float`  
+  Get the floating point value
+
+### `ConstIntValVar`
+
+- `get_sext_value(self) -> int`  
+  Get the sign extended value
+- `get_zext_value(self) -> int`  
+  Get the zero extended value
+
+### `ConstNullPtrValVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+
+### `ConstDataObjVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `is_const_fp_obj_var(self) -> bool`  
+  Check if the SVF variable is a ConstFPObjVar
+- `as_const_fp_obj_var(self) -> ConstFPObjVar`  
+  Downcast the SVF variable to a ConstFPObjVar
+- `is_const_int_obj_var(self) -> bool`  
+  Check if the SVF variable is a ConstIntObjVar
+- `as_const_int_obj_var(self) -> ConstIntObjVar`  
+  Downcast the SVF variable to a ConstIntObjVar
+- `is_const_null_ptr_obj_var(self) -> bool`  
+  Check if the SVF variable is a ConstNullPtrObjVar
+- `as_const_null_ptr_obj_var(self) -> ConstNullPtrObjVar`  
+  Downcast the SVF variable to a ConstNullPtrObjVar
+
+### `ConstFPObjVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_fp_value(self) -> float`  
+  Get the floating point value
+
+### `ConstIntObjVar`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_sext_value(self) -> int`  
+  Get the sign extended value
+- `get_zext_value(self) -> int`  
+  Get the zero extended value
+
+### `RetValPN`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_function(self) -> SVFFunction`  
+  Get the function that the SVF variable belongs to
+
+### `VarArgValPN`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_function(self) -> SVFFunction`  
+  Get the function that the SVF variable belongs to
+
+### `SVFType`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_kind(self) -> int`  
+  Get the kind of the SVF type
+- `get_byte_size(self) -> int`  
+  Get the byte size of the SVF type
+- `is_pointer_ty(self) -> bool`  
+  Check if the SVF type is a pointer type
+- `is_array_ty(self) -> bool`  
+  Check if the SVF type is an array type
+- `is_struct_ty(self) -> bool`  
+  Check if the SVF type is a struct type
+- `is_single_value_ty(self) -> bool`  
+  Check if the SVF type is a single value type
+- `to_string(self) -> str`  
+  Get the string representation of the SVF type
+- `as_pointer_type(self) -> SVFPointerType`  
+  Downcast the SVF type to a SVFPointerType
+- `as_integer_type(self) -> SVFIntegerType`  
+  Downcast the SVF type to a SVFIntegerType
+- `as_function_type(self) -> SVFFunctionType`  
+  Downcast the SVF type to a SVFFunctionType
+- `as_struct_type(self) -> SVFStructType`  
+  Downcast the SVF type to a SVFStructType
+- `as_array_type(self) -> SVFArrayType`  
+  Downcast the SVF type to a SVFArrayType
+- `as_other_type(self) -> SVFOtherType`  
+  Downcast the SVF type to a SVFOtherType
+- `is_pointer_type(self) -> bool`  
+  Check if the SVF type is a pointer type
+- `is_integer_type(self) -> bool`  
+  Check if the SVF type is an integer type
+- `is_function_type(self) -> bool`  
+  Check if the SVF type is a function type
+- `is_struct_type(self) -> bool`  
+  Check if the SVF type is a struct type
+- `is_array_type(self) -> bool`  
+  Check if the SVF type is an array type
+- `is_other_type(self) -> bool`  
+  Check if the SVF type is an other type
+
+### `SVFPointerType`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `print(self) -> None`  
+  Print the SVF pointer type
+
+### `SVFIntegerType`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `print(self) -> None`  
+  Print the SVF integer type
+- `set_sign_and_width(self, sign: bool, width: int) -> None`  
+  Set the sign and width of the SVF integer type
+- `is_signed(self) -> bool`  
+  Check if the SVF integer type is signed
+
+### `SVFFunctionType`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `print(self) -> None`  
+  Print the SVF function type
+- `get_return_type(self) -> SVFType`  
+  Get the return type of the SVF function type
+
+### `SVFStructType`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `print(self) -> None`  
+  Print the SVF struct type
+- `get_name(self) -> str`  
+  Get the name of the SVF struct type
+- `set_name(self, name: str) -> None`  
+  Set the name of the SVF struct type
+
+### `SVFArrayType`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `print(self) -> None`  
+  Print the SVF array type
+- `get_type_of_element(self) -> SVFType`  
+  Get the type of the element
+- `set_type_of_element(self, type: SVFType) -> None`  
+  Set the type of the element
+- `set_num_of_element(self, num: int) -> None`  
+  Set the number of elements
+
+### `SVFOtherType`
+
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `print(self) -> None`  
+  Print the SVF other type
+- `get_repr(self) -> str`  
+  Get the representation of the SVF other type
+- `set_repr(self, repr: str) -> None`  
+  Set the representation of the SVF other type
 
 ### `SVFIR`
 
-| Class Name | Description                                                 | Notable Methods                          |
-|------------|-------------------------------------------------------------|------------------------------------------|
-| **`SVFIR`**| The main SVF intermediate representation (Program Assignment Graph). | - `get_icfg() -> ICFG`<br>- `get_call_sites() -> List[CallICFGNode]` |
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_icfg(self) -> ICFG`  
+  Get the ICFG of the SVFIR
+- `get_call_sites(self) -> List[CallICFGNode]`  
+  Get the call sites of the SVFIR
+- `get_pag_node_num(self) -> int`  
+  Get the number of PAG nodes
+- `get_call_graph(self) -> "CallGraph"`  
+  Get the call graph of the SVFIR
+- `get_base_object(self, id: int) -> BaseObjVar`  
+  Get the base object with the given ID
+- `get_gnode(self, id: int) -> SVFVar`  
+  Get the SVFVar with the given ID
+- `get_gep_obj_var(self, id: int, offset: int) -> int`  
+  Get the GEP object variable ID
+- `get_num_of_flatten_elements(self, T: SVFType) -> int`  
+  Get the number of flattened elements
+- `get_flattened_elem_idx(self, T: SVFType, origId: int) -> int`  
+  Get the flattened element index
 
-- **Usage**  
-  Once you have an `SVFIR` instance (e.g. `pag`), you can access the ICFG, gather call sites, etc.
+### `SVFBasicBlock`
 
----
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
+- `get_id(self) -> int`  
+  Get the ID of the basic block
+- `get_name(self) -> str`  
+  Get the name of the basic block
+- `get_icfg_node_list(self) -> List[ICFGNode]`  
+  Get the list of ICFG nodes in the basic block
+- `front(self) -> ICFGNode`  
+  Get the first ICFG node in the basic block
+- `back(self) -> ICFGNode`  
+  Get the last ICFG node in the basic block
+- `__iter__(self) -> Iterator[ICFGNode]`  
+  Iterate through ICFG nodes in the basic block
+- `get_parent(self) -> SVFFunction`  
+  Get the parent function of the basic block
+- `get_function(self) -> SVFFunction`  
+  Get the function that contains this basic block
+- `get_successors(self) -> List["SVFBasicBlock"]`  
+  Get the successor basic blocks
+- `get_predecessors(self) -> List["SVFBasicBlock"]`  
+  Get the predecessor basic blocks
+- `get_num_successors(self) -> int`  
+  Get the number of successor basic blocks
+- `get_bb_successor_pos(self, bb: "SVFBasicBlock") -> int`  
+  Get the position of a successor basic block
+- `get_bb_predecessor_pos(self, bb: "SVFBasicBlock") -> int`  
+  Get the position of a predecessor basic block
+- `__repr__(self) -> str`  
+  Get the string representation of the basic block
+- `__str__(self) -> str`  
+  Get the string representation of the basic block
 
-### `ICFG` and Its Nodes
+### `DummyValVar`
 
-#### ICFG Classes
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
-| Class Name     | Description                                                                             | Notable Methods                                                         |
-|----------------|-----------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| **`ICFG`**     | The interprocedural control-flow graph.                                                 | - `get_nodes() -> List[ICFGNode]`<br>- `get_gnode(id: int) -> ICFGNode` <br>- `get_global_icfg_node() -> GlobalICFGNode` |
+### `GlobalValVar`
 
-#### `ICFGNode` and Subclasses
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
-| Class Name           | Description                                                                        | Notable Methods                                                                                                                             |
-|----------------------|------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| **`ICFGNode`**       | Base node in the ICFG.                                                             | - `to_string() -> str`<br>- `get_id() -> int`<br>- `get_fun() -> SVFFunction`<br>- `get_bb()`<br>- `get_svf_stmts() -> List[SVFStmt]`<br>- Edges: `get_out_edges()`, `get_in_edges()`<br>- Type checks: `is_fun_entry()`, `is_fun_exit()`, `is_call()`, `is_ret()`<br>- Downcasting: `as_fun_entry()`, `as_fun_exit()`, `as_call()`, `as_ret()` |
-| `IntraICFGNode`      | Intraprocedural node (e.g. inside a single function).                              | - `is_ret_inst() -> bool`                                                                                                                   |
-| `InterICFGNode`      | Base class for interprocedural nodes (function entries/exits, calls, returns, etc).| *(No unique methods beyond inheritance.)*                                                                                                   |
-| `FunEntryICFGNode`   | Represents a function entry.                                                       | - `get_formal_parms() -> [...]`<br>- `add_formal_parm(...)`                                                                                 |
-| `FunExitICFGNode`    | Represents a function exit.                                                        | - `get_formal_ret() -> [...]`<br>- `add_formal_ret(...)`                                                                                    |
-| `CallICFGNode`       | Represents a call site in the ICFG.                                                | - `get_caller() -> SVFFunction`<br>- `get_called_function() -> SVFFunction`<br>- `get_actual_parms() -> List[...]`<br>- `add_actual_parm(...)`<br>- `is_vararg() -> bool`<br>- `is_virtual_call() -> bool`                                         |
-| `RetICFGNode`        | Represents a return site in the ICFG.                                              | - `get_actual_ret() -> List[...]`<br>- `add_actual_ret(...)`                                                                                |
-| `GlobalICFGNode`     | Global node that may represent module-level or global initialization code.         | *(No unique methods beyond inheritance.)*                                                                                                   |
+### `ConstAggValVar`
 
----
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
-### `ICFGEdge` and Its Subclasses
+### `BlackHoleValVar`
 
-| Class Name      | Description                                                     | Notable Methods                                                                                              |
-|-----------------|-----------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| **`ICFGEdge`**  | An edge in the ICFG, connecting two `ICFGNode` objects.         | - `to_string() -> str`<br>- `is_cfg_edge()`, `is_call_cfg_edge()`, `is_ret_cfg_edge()`, `is_intra_cfg_edge()`<br>- `get_src()`, `get_dst()`<br>- Downcasting: `as_intra_cfg_edge()`, `as_call_cfg_edge()`, `as_ret_cfg_edge()` |
-| `IntraCFGEdge`  | Intraprocedural control-flow edge (within a function).         | - `get_condition() -> SVFValue`<br>- `get_successor_cond_value() -> int`                                                                         |
-| `CallCFGEdge`   | Call edge in the ICFG (from call site to callee entry).        | - `get_call_site() -> SVFValue`<br>- `get_call_pes() -> [...]`                                                                                   |
-| `RetCFGEdge`    | Return edge in the ICFG (from callee exit back to caller).     | - `get_call_site() -> SVFValue`<br>- `get_ret_pe() -> RetPE`                                                                                     |
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
----
+### `DummyObjVar`
 
-### `SVFStmt` and Its Subclasses
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
-| Class Name     | Description                                       | Notable Methods                                                                                                            |
-|----------------|---------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| **`SVFStmt`**  | A generic statement in SVF (often mirrors an LLVM instruction). | - `to_string() -> str`<br>- `get_edge_id() -> int`<br>- `get_icfg_node() -> ICFGNode`<br>- `get_value() -> SVFValue`<br>- `get_bb() -> SVFBasicBlock`<br>- Type checks: `is_addr_stmt()`, `is_copy_stmt()`, etc.<br>- Downcasting: `as_addr_stmt()`, `as_call_pe()`, etc. |
-| `AddrStmt`     | Represents an address-related instruction (e.g., base pointer, GEP base).          | - `get_lhs_var()`, `get_rhs_var()`, `get_arr_size()`                                                                        |
-| `CopyStmt`     | A copy statement (e.g., simple `x = y`).          | - `get_lhs_var()`, `get_rhs_var()`                                                                                          |
-| `StoreStmt`    | A store instruction.                              | - `get_lhs_var()`, `get_rhs_var()`                                                                                          |
-| `LoadStmt`     | A load instruction.                               | - `get_lhs_var()`, `get_rhs_var()`                                                                                          |
-| `CallPE`       | Call-point expression, representing a call instruction.         | - `get_callsite()`, `get_fun_entry_icfg_node()`, `get_lhs_var()`, `get_rhs_var()`                                          |
-| `RetPE`        | Return-point expression, representing a return instruction.      | - `get_callsite()`, `get_fun_exit_icfg_node()`, `get_lhs_var()`, `get_rhs_var()`                                           |
-| `GepStmt`      | GEP (GetElementPtr) instruction.                    | - `is_constant_offset() -> bool`<br>- `get_constant_offset() -> int`<br>- `get_offset_var_and_gep_type_pair_vec() -> [...]` |
-| `PhiStmt`      | An SSA phi instruction.                            | - `get_res_var()`, `get_res_id()`, `get_op_icfg_node(idx)`                                                                  |
-| `CmpStmt`      | A compare instruction (e.g., `icmp`).              | - `get_predicate() -> int`<br>- `get_op_var(ID) -> SVFVar`                                                                  |
-| `BinaryOPStmt` | A binary operation statement (e.g., add, mul).     | - `get_op() -> int`<br>- `get_res() -> SVFVar`, `get_op_var(ID) -> SVFVar`                                                  |
-| `UnaryOPStmt`  | A unary operation statement.                       | - `get_op() -> int`<br>- `get_op_var() -> SVFVar`                                                                           |
-| `BranchStmt`   | A branch instruction (conditional/unconditional).  | - `get_successors() -> List[...]`<br>- `get_num_successors() -> int`<br>- `is_conditional() -> bool`                         |
+### `GlobalObjVar`
 
----
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
-### `SVFVar` and Its Subclasses
+### `HeapObjVar`
 
-| Class Name              | Description                                                      | Notable Methods                                                                                                 |
-|-------------------------|------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
-| **`SVFVar`**            | Base class representing a variable in SVF (pointer, object, etc.)| - `get_name() -> str`<br>- `get_id() -> int`<br>- `is_pointer() -> bool`<br>- `get_value_name() -> str`<br>- `get_function() -> SVFFunction`<br>- `ptr_in_uncalled_function() -> bool`<br>- `to_string() -> str` |
-| `ValVar`                | A value-based variable (often an instruction operand).          | - `get_icfg_node() -> ICFGNode`<br>- `get_value_name() -> str`<br>- `get_function() -> SVFFunction`             |
-| `ObjVar`                | An object-based variable (representing memory objects).          | - `get_value_name() -> str`<br>- `to_string() -> str`                                                           |
-| `ArgValVar`             | A function argument variable.                                    | - `get_parent() -> FunEntryICFGNode`<br>- `get_arg_no() -> int`                                                 |
-| `GepValVar`             | A GEP-based value variable.                                      | - `get_constant_field_idx() -> int`<br>- `get_base_node() -> SVFVar`<br>- `get_type() -> SVFType`               |
-| `BaseObjVar`            | A base object variable (e.g., `HeapObjVar`, `StackObjVar`).      | - `get_type() -> SVFType`<br>- `get_byte_size_of_obj() -> int`                                                  |
-| `GepObjVar`             | A GEP-based object variable.                                     | - `get_constant_field_idx() -> int`<br>- `get_base_node() -> SVFVar`<br>- `is_pointer() -> bool`                |
-| `FunObjVar`             | Represents a function as an object.                              | - `is_declaration() -> bool`, `is_intrinsic() -> bool`, `has_address_taken() -> bool`, etc.                     |
-| `FunValVar`             | Represents a function as a value variable.                       | - `get_function() -> SVFFunction`<br>- `is_pointer() -> bool`                                                   |
-| `GlobalValVar`          | Represents a global value variable.                              | *(No unique methods beyond inheritance.)*                                                                       |
-| `ConstAggValVar`        | Represents a constant aggregate value.                           | *(No unique methods beyond inheritance.)*                                                                       |
-| `ConstDataValVar`       | Represents a constant data value.                                | *(No unique methods beyond inheritance.)*                                                                       |
-| `BlackHoleValVar`       | A placeholder for unknown or blackhole values.                   | *(No unique methods beyond inheritance.)*                                                                       |
-| `ConstFPValVar`         | A floating-point constant.                                       | - `get_fp_value() -> float`                                                                                     |
-| `ConstIntValVar`        | An integer constant.                                             | - `get_sext_value() -> int`<br>- `get_zext_value() -> int`                                                      |
-| `ConstNullPtrValVar`    | A null pointer constant.                                         | *(No unique methods beyond inheritance.)*                                                                       |
-| `GlobalObjVar`          | A global object variable.                                        | *(No unique methods beyond inheritance.)*                                                                       |
-| `ConstAggObjVar`        | A constant aggregate object.                                     | *(No unique methods beyond inheritance.)*                                                                       |
-| `ConstDataObjVar`       | A constant data object.                                          | *(No unique methods beyond inheritance.)*                                                                       |
-| `ConstFPObjVar`         | A constant floating-point object.                                | - `get_fp_value() -> float`                                                                                     |
-| `ConstIntObjVar`        | A constant integer object.                                       | - `get_sext_value() -> int`, `get_zext_value() -> int`                                                          |
-| `ConstNullPtrObjVar`    | A constant null pointer object.                                  | *(No unique methods beyond inheritance.)*                                                                       |
-| `RetValPN`              | A placeholder for return values.                                 | - `get_function() -> SVFFunction`                                                                               |
-| `VarArgValPN`           | A placeholder for vararg values.                                 | - `get_function() -> SVFFunction`                                                                               |
-| `DummyValVar`           | A dummy variable node (value).                                   | *(No unique methods beyond inheritance.)*                                                                       |
-| `DummyObjVar`           | A dummy variable node (object).                                  | *(No unique methods beyond inheritance.)*                                                                       |
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
----
+### `StackObjVar`
 
-### `SVFType` and Subclasses
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
-| Class Name         | Description                                      | Notable Methods                                                                                         |
-|--------------------|--------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
-| **`SVFType`**      | Base class for SVF types (e.g., pointer, array). | - `get_kind() -> int`<br>- `get_byte_size() -> int`<br>- `is_pointer_ty() -> bool`<br>- `to_string() -> str` |
-| `SVFPointerType`   | Pointer type.                                    | - `print()`                                                                                               |
-| `SVFIntegerType`   | Integer type.                                    | - `print()`, `set_sign_and_width(...)`, `is_signed() -> bool`                                             |
-| `SVFFunctionType`  | Function type.                                   | - `print()`, `get_return_type() -> SVFType`                                                               |
-| `SVFStructType`    | Structure type.                                  | - `print()`, `get_name() -> str`, `set_name(...)`                                                         |
-| `SVFArrayType`     | Array type.                                      | - `print()`, `get_type_of_element() -> SVFType`<br>- `set_type_of_element(...)`, `set_num_of_element(...)` |
-| `SVFOtherType`     | Any other type not covered above.                | - `print()`, `get_repr() -> str`, `set_repr(...)`                                                         |
+### `ConstAggObjVar`
 
-**Type Downcasting**  
-You can use functions like `as_pointer_type(type) -> SVFPointerType or None` to convert an `SVFType` to a more specific subclass.
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
 
----
+### `ConstNullPtrObjVar`
 
-### `SVFValue` and Subclasses
-
-| Class Name    | Description                                                                        | Notable Methods                                                                                         |
-|---------------|--------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
-| **`SVFValue`**| Base class representing an LLVM IR `Value`.                                         | - `get_kind() -> int`<br>- `get_type() -> SVFType`<br>- `get_name() -> str`<br>- `is_null_ptr() -> bool`<br>- `to_string() -> str` |
-| `SVFFunction` | Represents a function in SVF.                                                       | - `is_declaration() -> bool`<br>- `is_intrinsic() -> bool`<br>- `has_address_taken() -> bool`<br>- `get_function_type() -> SVFFunctionType`<br>- `arg_size() -> int`<br>- `get_arg(idx) -> SVFValue`<br>- `dominate(blockA, blockB) -> bool`, etc. |
-
----
-
-## Example Workflow
-
-1. **Analyze Bitcode**  
-   ```python
-   import pysvf
-
-   pag = pysvf.analyze("example.bc")  # Returns an SVFIR
-   ```
-2. **Obtain ICFG**  
-   ```python
-   icfg = pag.get_icfg()
-   nodes = icfg.get_nodes()
-   print(f"ICFG has {len(nodes)} nodes.")
-   ```
-3. **Inspect Nodes and Statements**  
-   ```python
-   for node in nodes:
-       print(node.to_string())
-       for stmt in node.get_svf_stmts():
-           print("  ", stmt.to_string())
-   ```
-4. **Drill Down**  
-   - Retrieve or inspect variables (`SVFVar`)
-   - Check statement types (e.g., `LoadStmt`, `CallPE`)
-   - Explore function objects (`SVFFunction`), etc.
-
----
-
-## References
-
-- **SVF Project**: [https://github.com/SVF-tools/SVF](https://github.com/SVF-tools/SVF)  
-- **pybind11**: [https://github.com/pybind/pybind11](https://github.com/pybind/pybind11)  
-- **LLVM**: [https://llvm.org/](https://llvm.org/)  
-
-*This documentation is a high-level overview. For deeper details or advanced usage (like pointer analysis, call graph traversal, or memory modeling), consult the SVF documentation and the underlying C++ source.*
+- `__init__(self, *args, **kwargs) -> None`  
+  Not intended for direct instantiation.
