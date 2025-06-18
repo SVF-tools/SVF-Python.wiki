@@ -614,34 +614,3 @@ Inherits from ValVar, represents argument value variables.
 | `getArgNo` | None | `int` | Get the argument number |
 | `isPointer` | None | `bool` | Check if the SVF variable is a pointer |
 
----
-
-## Usage Examples
-
-```python
-import pysvf
-
-# Run a tool
-pysvf.run_tool("wpa", ["-ander", "example.bc"])
-
-# Get ICFG node information
-node = icfg.getGNode(1)
-print(f"Node ID: {node.getId()}")
-print(f"Node string: {node.toString()}")
-
-# Check node type
-if node.isFunEntry():
-    entry_node = node.asFunEntry()
-    formal_params = entry_node.getFormalParms()
-    print(f"Function has {len(formal_params)} formal parameters")
-
-# Traverse call graph
-call_graph = CallGraph()
-for cg_node in call_graph.getNodes():
-    print(f"Function: {cg_node.getName()}")
-    for out_edge in cg_node.getOutEdges():
-        dst_node = out_edge.getDstNode()
-        print(f"  Calls: {dst_node.getName()}")
-```
-
-
