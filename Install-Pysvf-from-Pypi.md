@@ -22,7 +22,7 @@
 Install **pysvf** via pip (replace `test.pypi.org` with the official PyPI index if desired):
 
 ```bash
-python3 -m pip install -i https://test.pypi.org/simple/ pysvf
+python3 -m pip install 
 ```
 
 This fetches a pre-built wheel from pypi if available for your platform.
